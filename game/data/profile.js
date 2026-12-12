@@ -149,8 +149,7 @@ export const PROFILE = {
       "details": [
         "금융 · Consumer · Enterprise · AdTech 도메인 RAG · Agent 시스템 구축",
         "금융사 A(여신 승인) · Consumer 대기업(라이프로그 RAG) · Enterprise B(Long-term Memory MCP) · AdTech 대행사(광고 기획서 구조화)",
-        "사내 도구: braincrew-index · Docker Log Monitor · PPT 생성 Skill · Notion → 기술블로그 자동 배포",
-        "사내 아이디어 경진대회 우수상·장려상 (2025.01–03)"
+        "사내 도구: braincrew-index · Docker Log Monitor · PPT 생성 Skill · Notion → 기술블로그 자동 배포"
       ]
     },
     {
@@ -162,7 +161,8 @@ export const PROFILE = {
         "공공·과학·전력·교육 도메인 End-to-End RAG 파이프라인 설계·구현",
         "광역지자체 교육청 A (Lead E2E) · 도메인 특화 AI · 과학 매거진사 · 광역지자체 교육청 B",
         "Milvus 벡터DB 인덱스 최적화 · LangGraph 멀티턴 시스템 · 도메인 특화 품질 최적화",
-        "Jenkins + ArgoCD + Kubernetes 기반 CI/CD 파이프라인 구축"
+        "Jenkins + ArgoCD + Kubernetes 기반 CI/CD 파이프라인 구축",
+        "사내 아이디어 경진대회 우수상·장려상 (2025.01–03)"
       ]
     },
     {
@@ -282,7 +282,7 @@ export const PROFILE = {
       "date": "2025.01 — 03",
       "tier": "SILVER",
       "title": "사내 아이디어 경진대회 우수상",
-      "org": "BrainCrew",
+      "org": "Clabi",
       "project": "Table 특화 finetuning sLLM",
       "description": "사내 아이디어 경진대회 출품작. 표(Tabular) 데이터 처리에 특화된 sLLM 파인튜닝 아이디어로 우수상 수상."
     },
@@ -306,7 +306,7 @@ export const PROFILE = {
       "date": "2025.01 — 03",
       "tier": "BRONZE",
       "title": "사내 아이디어 경진대회 장려상",
-      "org": "BrainCrew",
+      "org": "Clabi",
       "project": "법령정보 특화 AI Agent 솔루션",
       "description": "사내 아이디어 경진대회 두 번째 출품작. 법령정보 도메인에 특화된 AI Agent 솔루션 제안."
     },
