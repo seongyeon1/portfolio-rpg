@@ -55,6 +55,8 @@ python3 -m http.server 8000
 - 첫 화면: 대표 프로젝트 3개, 전체 프로젝트, 이메일·GitHub·LinkedIn 바로가기
 - 게임 없이 프로젝트 열람: `game/portfolio.js`는 Kaboom/WebGL과 독립적으로 동작
 - 탐험: 미니맵·가장 가까운 미수집 별 안내·별 획득 피드백
+- 마을: 중앙 분수 광장, 강과 두 다리, 경력별 건물 6개, 연결 산책로. 나무·꽃·물결 장식 복구 및 균일한 30×22 격자
+- 지도 검사: 경계/너비/모든 표지판·책 도달성 + `tests/map-browser.mjs`의 실제 키보드 경로 이동·강 충돌 검사
 - 모바일: 길게 누르는 방향 패드, 대화/다음/프로젝트 버튼, 세로·가로 화면 대응
 - 저장: 완료한 별만 이 브라우저의 localStorage에 저장. 새로고침 후 시작 위치에서 이어서 탐험하며, 위치·읽던 페이지는 저장하지 않음. 저장 거부 시에도 탐험 가능
 - 접근성: Tab은 기본 포커스 이동, I로 자기소개, 모달 포커스 순환·복귀, reduced-motion CSS
@@ -70,7 +72,7 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright-core/index.mjs CHROME_EXECUTABLE=
 
 ## 주요 기능
 
-- **Top-down RPG 월드** — 16×28 타일맵, 풀·꽃·나무·물·구름이 살아 움직이는 픽셀 월드, 커비형 플레이어 (walk·eye-tracking·blink·점프 spin)
+- **Top-down RPG 월드** — 30×22 타일맵, 풀·꽃·나무·물·구름이 살아 움직이는 픽셀 월드, 커비형 플레이어 (walk·eye-tracking·blink·점프 spin)
 - **커리어 다이얼로그** — 표지판 옆에서 SPACE → 타이프라이터 다이얼로그. 별 6개 모으면 ENDING + 연락처 노출
 - **프로젝트 모달** — 책 받침대 SPACE → 카드 그리드 → 상세 뷰 (Hero · KPI · Stack · Problem/Approach/Result/Insights · Mermaid 아키텍처 · 갤러리). 같은 시기 프로젝트는 탭 스트립으로 1클릭 점프
 - **STATUS 패널 (캐릭터 시트)** — I 키로 풀스크린, 4탭 (STATUS · EDU · CERTS · AWARDS)
@@ -116,7 +118,7 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright-core/index.mjs CHROME_EXECUTABLE=
 ├── game/
 │   ├── main.js · state.js · helpers.js · error-toast.js · palette.js · player.js
 │   ├── data/
-│   │   ├── map.js                  # 16×28 타일맵 + TILE 상수
+│   │   ├── map.js                  # 30×22 타일맵 + TILE 상수
 │   │   ├── quests.js               # 6개 표지판 (시기·다이얼로그·projectIds)
 │   │   ├── projects.js             # 프로젝트 12+ (KPI·stack·sections·mermaid·images)
 │   │   ├── profile.js              # STATUS 데이터 (identity·skills·edu·certs·awards)

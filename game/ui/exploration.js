@@ -45,7 +45,7 @@ export function createExploration(player, interact) {
       const sx = canvas.width / (MAP[0].length * TILE), sy = canvas.height / (MAP.length * TILE);
       ctx.fillStyle = '#b8d8ad'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       MAP.forEach((row,y) => [...row].forEach((ch,x) => {
-        ctx.fillStyle = ch === '#' ? '#527453' : ch === '~' ? '#84b9d1' : ch === '+' ? '#f6ddb6' : '#b8d8ad';
+        ctx.fillStyle = ch === '#' ? '#527453' : ch === '~' ? '#84b9d1' : ch === '=' ? '#b88b62' : ch === 'H' ? '#c85577' : ch === 'F' ? '#84b9d1' : ch === 'p' ? '#e8ded1' : ch === '+' ? '#f6ddb6' : '#b8d8ad';
         ctx.fillRect(x*TILE*sx, y*TILE*sy, TILE*sx, TILE*sy);
       }));
       const signs = get('quest');
