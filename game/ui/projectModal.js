@@ -1,5 +1,6 @@
-import { state } from '../state.js?v=8';
-import { PROJECTS } from '../data/projects.js?v=8';
+import { panelFocus } from './focus.js?v=9';
+import { state } from '../state.js?v=9';
+import { PROJECTS } from '../data/projects.js?v=9';
 
 // Two-view modal:
 //   'grid'   — landing card grid for the current quest
@@ -24,6 +25,8 @@ export function createProjectModal() {
   const lightboxEl     = document.getElementById('lightbox');
   const lightboxImg    = document.getElementById('lightboxImg');
 
+  const focus = panelFocus(modalEl);
+
   let visibleIds  = [];      // project ids that exist in PROJECTS for current quest
   let cursor      = 0;       // index in visibleIds (detail view)
   let questLabel  = '';
@@ -35,7 +38,7 @@ export function createProjectModal() {
     return String(s)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   /* ----------------- GRID VIEW ----------------- */
@@ -185,7 +188,7 @@ export function createProjectModal() {
 
     if (p.mermaid && window.mermaid) {
       try {
-        window.mermaid.run({ querySelector: `#${mermaidId}` });
+        window.mermaid.run({ querySelector: `#${mermaidId}` }).catch(e => console.warn('Diagram unavailable', e));
       } catch (e) {
         console.warn('mermaid render failed', e);
       }
@@ -220,6 +223,7 @@ export function createProjectModal() {
     state.modalOpen = true;
     modalEl.classList.add('show');
     render();
+    focus.open();
   }
 
   function close() {
@@ -227,6 +231,7 @@ export function createProjectModal() {
     state.modalOpen = false;
     modalEl.classList.remove('show');
     lightboxEl.classList.remove('show');
+    focus.close();
   }
 
   function next() {

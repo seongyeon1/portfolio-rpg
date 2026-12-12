@@ -2,6 +2,7 @@
 // so the wiring in main.js stays explicit.
 export const state = {
   started: false,
+  endingOpen: false,
   dialogOpen: false,
   modalOpen: false,
   statusOpen: false,

@@ -1,4 +1,4 @@
-import { rectShape } from '../helpers.js?v=8';
+import { rectShape } from '../helpers.js?v=9';
 
 // 5-point star polygon points around origin.
 function starPoly(radius) {

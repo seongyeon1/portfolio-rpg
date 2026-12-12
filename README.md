@@ -18,7 +18,7 @@
 
 ## 🔒 NDA Notice
 
-이 저장소는 일반에 공개된 버전입니다. 일부 클라이언트 프로젝트의 **회사명 / 사내 시스템명 / 절대 KPI 수치 / 스크린샷**은 NDA 보호 차원에서 자동 마스킹됐습니다.
+이 저장소는 일반에 공개된 버전입니다. 일부 클라이언트 프로젝트의 **회사명 / 사내 시스템명 / 절대 KPI 수치 / 스크린샷**은 NDA 보호 차원에서 공개용 데이터에서 익명화됐습니다. 원본 데이터와 치환 사전은 배포 파일에 포함하지 않습니다.
 
 | 보호 대상 | 처리 |
 |----------|------|
@@ -31,7 +31,9 @@
 
 상세 자료가 필요하시면 이메일로 연락주세요 — 면접·평가 목적으로 마스킹 해제된 풀버전을 별도 공유드립니다.
 
-마스킹 메커니즘은 단일 파일 [`game/data/redaction.js`](./game/data/redaction.js)에 정의돼 있어 한 줄(`PUBLIC_MODE = true/false`)로 전환됩니다.
+공개 데이터는 `game/data/{projects,quests,profile}.js`에 직접 저장합니다. 비공개 원문이나 복원 스위치를 이 저장소에 추가하지 마세요.
+
+**이력 주의:** 이 변경은 현재 파일만 정리합니다. 과거 커밋·포크·캐시의 원문까지 삭제하지는 않습니다. 기존 이력 정리는 별도 검토가 필요합니다.
 
 ---
 
@@ -48,12 +50,30 @@ python3 -m http.server 8000
 
 ---
 
+## 이번 UX 개선
+
+- 첫 화면: 대표 프로젝트 3개, 전체 프로젝트, 이메일·GitHub·LinkedIn 바로가기
+- 게임 없이 프로젝트 열람: `game/portfolio.js`는 Kaboom/WebGL과 독립적으로 동작
+- 탐험: 미니맵·가장 가까운 미수집 별 안내·별 획득 피드백
+- 모바일: 길게 누르는 방향 패드, 대화/다음/프로젝트 버튼, 세로·가로 화면 대응
+- 저장: 완료한 별만 이 브라우저의 localStorage에 저장. 새로고침 후 시작 위치에서 이어서 탐험하며, 위치·읽던 페이지는 저장하지 않음. 저장 거부 시에도 탐험 가능
+- 접근성: Tab은 기본 포커스 이동, I로 자기소개, 모달 포커스 순환·복귀, reduced-motion CSS
+
+## 검증
+
+```bash
+node --test tests/data.test.mjs
+# 테스트 전 별도 터미널에서 python3 -m http.server 8765 --bind 127.0.0.1
+# Playwright 설치 환경에서:
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright-core/index.mjs CHROME_EXECUTABLE=/path/to/chrome node tests/browser.mjs
+```
+
 ## 주요 기능
 
 - **Top-down RPG 월드** — 16×28 타일맵, 풀·꽃·나무·물·구름이 살아 움직이는 픽셀 월드, 커비형 플레이어 (walk·eye-tracking·blink·점프 spin)
 - **커리어 다이얼로그** — 표지판 옆에서 SPACE → 타이프라이터 다이얼로그. 별 6개 모으면 ENDING + 연락처 노출
 - **프로젝트 모달** — 책 받침대 SPACE → 카드 그리드 → 상세 뷰 (Hero · KPI · Stack · Problem/Approach/Result/Insights · Mermaid 아키텍처 · 갤러리). 같은 시기 프로젝트는 탭 스트립으로 1클릭 점프
-- **STATUS 패널 (캐릭터 시트)** — TAB으로 풀스크린, 4탭 (STATUS · EDU · CERTS · AWARDS)
+- **STATUS 패널 (캐릭터 시트)** — I 키로 풀스크린, 4탭 (STATUS · EDU · CERTS · AWARDS)
 
 ---
 
@@ -64,7 +84,7 @@ python3 -m http.server 8000
 | `←` `↑` `↓` `→` | 캐릭터 이동 |
 | `SPACE` / `ENTER` | 별 받기 / 다이얼로그 다음 / 모달 열기 |
 | `E` | 다이얼로그 중 프로젝트 상세 모달로 점프 |
-| `TAB` | STATUS 패널 토글 |
+| `I` | STATUS 패널 토글 |
 | `ESC` | 모달·라이트박스·STATUS 닫기 |
 | `1` `2` `3` `4` | STATUS 패널 탭 직접 점프 |
 | 모달 내 `←` `→` | 이전/다음 프로젝트 |
@@ -100,7 +120,6 @@ python3 -m http.server 8000
 │   │   ├── quests.js               # 6개 표지판 (시기·다이얼로그·projectIds)
 │   │   ├── projects.js             # 프로젝트 12+ (KPI·stack·sections·mermaid·images)
 │   │   ├── profile.js              # STATUS 데이터 (identity·skills·edu·certs·awards)
-│   │   └── redaction.js            # 🔒 NDA 마스킹 레이어
 │   ├── world/                      # tiles · signs · stones · clouds
 │   └── ui/                         # dialog · projectModal · statusPanel · overlays
 └── assets/

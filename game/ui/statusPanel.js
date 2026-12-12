@@ -1,5 +1,6 @@
-import { state } from '../state.js?v=8';
-import { PROFILE } from '../data/profile.js?v=8';
+import { panelFocus } from './focus.js?v=9';
+import { state } from '../state.js?v=9';
+import { PROFILE } from '../data/profile.js?v=9';
 
 // Status panel — RPG character sheet with 4 tabs.
 //   STATUS  — identity, summary, specialty tags, targets, skills bars
@@ -7,7 +8,7 @@ import { PROFILE } from '../data/profile.js?v=8';
 //   CERTS   — certifications grid
 //   AWARDS  — trophy list with tier coloring
 //
-// Toggle with TAB key (also via #hudStatusBtn click). ESC closes.
+// Toggle with I key (also via #hudStatusBtn click). ESC closes.
 // 1-4 number keys jump to specific tab; ←/→ cycle.
 export function createStatusPanel() {
   const panelEl = document.getElementById('statusPanel');
@@ -215,7 +216,9 @@ export function createStatusPanel() {
     }
   }
 
+  const focus = panelFocus(panelEl);
   function open(tabId) {
+    if (state.dialogOpen || state.modalOpen || state.endingOpen) return;
     if (tabId) active = tabId;
     opened = true;
     state.statusOpen = true;
@@ -225,6 +228,7 @@ export function createStatusPanel() {
     renderBanner();
     renderTabs();
     renderContent();
+    focus.open();
   }
 
   function close() {
@@ -232,6 +236,7 @@ export function createStatusPanel() {
     state.statusOpen = false;
     panelEl.classList.remove('show');
     if (aboutBtn) aboutBtn.style.display = '';
+    focus.close();
   }
 
   function toggle() {
@@ -269,10 +274,10 @@ export function createStatusPanel() {
   }, 250);
 
   document.addEventListener('keydown', (e) => {
-    // TAB toggles the panel — works on title screen too so users can preview
+    // I toggles the panel — works on title screen too so users can preview
     // the about-me content before starting the game.
-    if (e.key === 'Tab') {
-      if (state.dialogOpen || state.modalOpen) return;
+    if (e.code === 'KeyI' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (state.dialogOpen || state.modalOpen || state.endingOpen) return;
       e.preventDefault();
       toggle();
       return;

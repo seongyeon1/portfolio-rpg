@@ -2,21 +2,23 @@
    SEONGYEON KIM — KIRBY'S QUEST PORTFOLIO (Kaboom RPG)
    Entry point: wires modules together.
    ========================================================= */
-import { state }              from './state.js?v=8';
-import { wireErrorToast }     from './error-toast.js?v=8';
-import { createPalette }      from './palette.js?v=8';
-import { QUEST_LABELS, QUESTS } from './data/quests.js?v=8';
-import { PROJECTS }           from './data/projects.js?v=8';
-import { MAP, TILE }          from './data/map.js?v=8';
-import { buildTiles }         from './world/tiles.js?v=8';
-import { buildSigns }         from './world/signs.js?v=8';
-import { buildStones }        from './world/stones.js?v=8';
-import { spawnClouds }        from './world/clouds.js?v=8';
-import { createPlayer }       from './player.js?v=8';
-import { createDialogSystem } from './ui/dialog.js?v=8';
-import { createProjectModal } from './ui/projectModal.js?v=8';
-import { createStatusPanel }  from './ui/statusPanel.js?v=8';
-import { wireOverlays }       from './ui/overlays.js?v=8';
+import { state }              from './state.js?v=9';
+import { wireErrorToast }     from './error-toast.js?v=9';
+import { createPalette }      from './palette.js?v=9';
+import { QUEST_LABELS, QUESTS } from './data/quests.js?v=9';
+import { PROJECTS }           from './data/projects.js?v=9';
+import { MAP, TILE }          from './data/map.js?v=9';
+import { buildTiles }         from './world/tiles.js?v=9';
+import { buildSigns }         from './world/signs.js?v=9';
+import { buildStones }        from './world/stones.js?v=9';
+import { spawnClouds }        from './world/clouds.js?v=9';
+import { createPlayer }       from './player.js?v=9';
+import { createDialogSystem } from './ui/dialog.js?v=9';
+import { modal } from './portfolio.js?v=9';
+import { createExploration } from './ui/exploration.js?v=9';
+import { writeProgress } from './progress.js?v=9';
+
+import { wireOverlays }       from './ui/overlays.js?v=9';
 
 wireErrorToast();
 
@@ -72,7 +74,7 @@ onUpdate(() => {
 
 // 4. Movement loop — paused while dialog, modal, or status panel is open.
 function isInteractionOpen() {
-  return state.dialogOpen || state.modalOpen || state.statusOpen;
+  return state.dialogOpen || state.modalOpen || state.statusOpen || state.endingOpen;
 }
 
 function movePlayer(dx, dy) {
@@ -93,7 +95,7 @@ onUpdate("player", () => {
     player.moving = false;
     return;
   }
-  let dx = 0, dy = 0;
+  let [dx, dy] = exploration.direction();
   if (isKeyDown("left"))  dx -= 1;
   if (isKeyDown("right")) dx += 1;
   if (isKeyDown("up"))    dy -= 1;
@@ -114,7 +116,7 @@ const counterEl    = document.getElementById('questCounter');
 const DETECT_R     = 56;
 
 onUpdate(() => {
-  if (isInteractionOpen()) return;
+  if (!state.started || isInteractionOpen()) { promptEl.classList.remove('show'); return; }
 
   let nearestSign = null,  nearestSignDist = DETECT_R;
   let nearestStone = null, nearestStoneDist = DETECT_R;
@@ -161,19 +163,26 @@ onUpdate(() => {
 // 6. Title / replay overlays — wire start button + replay.
 const overlays = wireOverlays(player);
 
-// 6b. Status panel — TAB key opens RPG character sheet (skills/edu/certs/awards).
-createStatusPanel();
+// 6b. Status panel — I key opens RPG character sheet (skills/edu/certs/awards).
+
 
 // 7. Modal + Dialog setup.
-const modal = createProjectModal();
 
+
+let pendingEnding = false;
 const dialog = createDialogSystem(QUESTS, {
   onCleared: (questId) => {
     state.cleared.add(questId);
+    let saved = false;
+    try { saved = writeProgress(localStorage, state.cleared); } catch { /* Storage unavailable. */ }
+    const toast = document.getElementById('questToast');
+    toast.textContent = `★ ${QUEST_LABELS[questId - 1]} 별 획득! ${state.cleared.size}/6` + (saved ? ' · 저장됨' : ' · 이번 방문만 유지');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2600);
     counterEl.textContent = state.cleared.size;
     player.startCelebration();
     if (state.cleared.size === 6) {
-      setTimeout(overlays.showEnding, 1000);
+      pendingEnding = true;
     }
   },
 });
@@ -184,41 +193,33 @@ function questDataFor(entity) {
   return QUESTS.find(q => q.id === entity.questId) || null;
 }
 
-// 8. Key handlers.
-onKeyPress("space", () => {
-  if (!state.started || state.modalOpen || state.statusOpen) return;
-  if (state.dialogOpen) {
-    dialog.nextPage();
-  } else if (state.activeStone) {
-    // B-path: walk to stone → SPACE → modal directly.
-    const q = questDataFor(state.activeStone);
-    if (q) modal.open(q);
-  } else if (state.activeQuest) {
-    // A-path: walk to sign → SPACE → text dialog.
-    dialog.open(state.activeQuest);
-  }
-});
-onKeyPress("enter", () => {
-  if (!state.started || state.modalOpen || state.statusOpen) return;
+// Keyboard and touch share the same interaction path.
+function interact() {
+  if (!state.started || state.modalOpen || state.statusOpen || state.endingOpen) return;
   if (state.dialogOpen) dialog.nextPage();
   else if (state.activeStone) { const q = questDataFor(state.activeStone); if (q) modal.open(q); }
   else if (state.activeQuest) dialog.open(state.activeQuest);
-});
-
-// E during dialog → close + clear, then open modal (A-path bridge).
-onKeyPress("e", () => {
-  if (!state.started || state.modalOpen || state.statusOpen) return;
+}
+function showDialogProjects() {
+  if (!state.started || state.modalOpen || state.statusOpen || state.endingOpen) return;
   if (state.dialogOpen && state.activeQuest && dialog.hasVisibleProjects()) {
     const sign = state.activeQuest;
     dialog.forceClose(true);
-    const q = questDataFor(sign);
-    if (q) modal.open(q);
+    const q = questDataFor(sign); if (q) modal.open(q);
   }
+}
+const exploration = createExploration(player, interact);
+onUpdate(() => {
+  exploration.update();
+  if (pendingEnding && !isInteractionOpen()) { pendingEnding = false; overlays.showEnding(); }
 });
-
-// 9. Prevent arrow / space from scrolling the page.
-window.addEventListener('keydown', (e) => {
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].indexOf(e.key) > -1) {
-    e.preventDefault();
-  }
-}, false);
+document.getElementById('dialogNext').addEventListener('click', interact);
+document.getElementById('dlgDetailHint').addEventListener('click', showDialogProjects);
+window.addEventListener('keydown', e => {
+  if (e.target.closest('button, a, input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!state.started || state.modalOpen || state.statusOpen || state.endingOpen) return;
+  if (['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) interact(); }
+  if (e.code === 'KeyE' && !e.repeat) showDialogProjects();
+  if (e.code === 'Escape' && state.dialogOpen) dialog.forceClose(false);
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+});
