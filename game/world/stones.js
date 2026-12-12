@@ -1,4 +1,4 @@
-import { rectShape } from '../helpers.js?v=8';
+import { rectShape } from '../helpers.js?v=9';
 
 // Place a Project Stone (lore book on pedestal) one tile to the right of each
 // quest sign that has at least one project. Walking near it shows a SPACE

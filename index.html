@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="김성연의 AI 엔지니어 포트폴리오. RAG, Agent, 문서 자동화 프로젝트를 바로 살펴보거나 픽셀 RPG로 커리어를 탐험하세요.">
   <title>Seongyeon Kim — Kirby's Quest Portfolio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,14 +13,15 @@
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles/base.css?v=8">
-  <link rel="stylesheet" href="styles/title.css?v=8">
-  <link rel="stylesheet" href="styles/hud.css?v=8">
-  <link rel="stylesheet" href="styles/modal.css?v=8">
-  <link rel="stylesheet" href="styles/status.css?v=8">
+  <link rel="stylesheet" href="styles/base.css?v=9">
+  <link rel="stylesheet" href="styles/title.css?v=9">
+  <link rel="stylesheet" href="styles/hud.css?v=9">
+  <link rel="stylesheet" href="styles/modal.css?v=9">
+  <link rel="stylesheet" href="styles/status.css?v=9">
+  <link rel="stylesheet" href="styles/explore.css?v=9">
 </head>
 <body>
-  <canvas id="game"></canvas>
+  <canvas id="game" tabindex="0" aria-label="커리어 탐험 게임"></canvas>
   <div id="errBox"></div>
 
   <!-- Title screen -->
@@ -27,10 +29,24 @@
     <span class="title-cloud title-cloud-1"></span>
     <span class="title-cloud title-cloud-2"></span>
     <span class="title-cloud title-cloud-3"></span>
-    <p class="title-tagline pixel-ko">★  COLLECT  6  CAREER  STARS  ★</p>
+    <p class="title-tagline pixel-ko">AI ENGINEER · A CAREER TO EXPLORE</p>
     <h1 class="title-name pixel-en">Seongyeon Kim</h1>
     <p class="title-sub pixel-ko">김성연 · AI Engineer @ BrainCrew</p>
-    <button class="start-btn pixel-en" id="startBtn">PRESS START</button>
+    <p class="title-intro">문서를 이해하는 RAG부터, 일을 실행하는 Agent까지.<br>프로젝트로 살펴보거나 작은 모험으로 만나보세요.</p>
+    <div class="entry-actions">
+      <button class="start-btn pixel-ko" id="startBtn" disabled>탐험 준비 중…</button>
+      <button class="browse-btn" id="browseBtn">프로젝트 바로 보기 ↗</button>
+    </div>
+    <p id="saveHint" class="save-hint"></p>
+    <section class="featured" aria-label="대표 프로젝트">
+      <h2>SELECTED WORK <span>대표 프로젝트</span></h2>
+      <div id="featuredProjects" class="featured-grid"></div>
+    </section>
+    <nav class="contact-links" aria-label="연락처">
+      <a href="mailto:ksy974498@gmail.com">이메일 ↗</a>
+      <a href="https://github.com/seongyeon1" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/seongyeon1/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+    </nav>
     <div class="title-controls pixel-ko">
       <span class="key">←</span><span class="key">↑</span><span class="key">↓</span><span class="key">→</span> 이동
       &nbsp;|&nbsp;
@@ -38,7 +54,7 @@
       &nbsp;|&nbsp;
       <span class="key">E</span> 프로젝트 상세
       &nbsp;|&nbsp;
-      <span class="key">TAB</span> STATUS
+      <span class="key">I</span> STATUS
     </div>
   </div>
 
@@ -54,14 +70,32 @@
   </div>
 
   <!-- Floating ABOUT ME button -->
-  <button class="about-me-btn" id="aboutMeBtn" title="자기소개·자격증·수상 보기 (TAB)">
+  <button class="about-me-btn" id="aboutMeBtn" title="자기소개·자격증·수상 보기 (I)">
     <span class="about-badge">!</span>
     <span class="about-text">
       <span class="about-en">ABOUT ME</span>
       <span class="about-ko">자기소개</span>
     </span>
-    <span class="about-key">TAB</span>
+    <span class="about-key">I</span>
   </button>
+
+  <nav class="world-nav" id="worldNav" hidden aria-label="탐험 메뉴">
+    <button id="worldProjects">프로젝트</button><button id="homeBtn">첫 화면</button>
+  </nav>
+  <aside class="guide" id="guide" hidden aria-label="탐험 안내">
+    <canvas id="minimap" width="168" height="96" aria-label="마을 지도: 분홍 점은 현재 위치, 숫자는 별 위치"></canvas>
+    <p id="nextQuest"></p><small>숫자 = 별 · 분홍 점 = 나</small>
+  </aside>
+  <div class="touch-controls" id="touchControls" hidden aria-label="터치 조작">
+    <div class="dpad">
+      <button data-dir="up" aria-label="위로 이동">↑</button>
+      <button data-dir="left" aria-label="왼쪽으로 이동">←</button>
+      <button data-dir="down" aria-label="아래로 이동">↓</button>
+      <button data-dir="right" aria-label="오른쪽으로 이동">→</button>
+    </div>
+    <button id="touchTalk">대화 / 확인</button>
+  </div>
+  <p class="quest-toast" id="questToast" role="status"></p>
 
   <!-- One-time tip — appears 5s after game start, hides on first open -->
   <div class="status-tip" id="statusTip">
@@ -85,13 +119,13 @@
     <div class="dialog-text" id="dlgText"></div>
     <div class="dialog-foot">
       <div class="dialog-progress" id="dlgProgress"></div>
-      <div class="dialog-detail-hint" id="dlgDetailHint" style="display:none">[E] DETAIL</div>
-      <div class="dialog-next">▼ SPACE</div>
+      <button class="dialog-detail-hint" id="dlgDetailHint" style="display:none">프로젝트 [E]</button>
+      <button class="dialog-next" id="dialogNext">다음 ▼</button>
     </div>
   </div>
 
   <!-- Project detail modal -->
-  <div class="project-modal" id="projectModal">
+  <div class="project-modal" id="projectModal" role="dialog" aria-modal="true" aria-label="프로젝트">
     <div class="modal-frame">
       <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
 
@@ -122,7 +156,7 @@
   </div>
 
   <!-- Status panel (RPG character sheet) -->
-  <div class="status-panel" id="statusPanel">
+  <div class="status-panel" id="statusPanel" role="dialog" aria-modal="true" aria-label="자기소개">
     <div class="status-frame">
       <button class="status-close" id="statusClose" aria-label="Close">✕</button>
       <div class="status-banner" id="statusBanner"></div>
@@ -134,29 +168,31 @@
   <!-- Ending screen -->
   <div class="ending" id="ending">
     <h2 class="pixel-en">★ ALL QUESTS CLEARED ★</h2>
-    <p class="pixel-ko">6개 스테이지 + 12개 프로젝트 코드를 모두 수집했습니다.<br/>새로운 도전이 있다면 언제든 연락주세요.</p>
+    <p class="pixel-ko">6개의 커리어 별을 모두 모았습니다.<br/>새로운 도전이 있다면 언제든 연락주세요.</p>
     <div class="links">
       <a href="mailto:ksy974498@gmail.com">EMAIL</a>
       <a href="tel:+821023986822">PHONE</a>
       <a href="https://github.com/seongyeon1" target="_blank" rel="noopener noreferrer">GITHUB</a>
       <a href="https://www.linkedin.com/in/seongyeon1/" target="_blank" rel="noopener noreferrer">LINKEDIN</a>
     </div>
-    <button class="replay" id="replayBtn">REPLAY</button>
+    <button class="replay" id="continueBtn">계속 둘러보기</button>
+    <button class="replay" id="replayBtn">별 초기화 · 다시 탐험</button>
   </div>
 
-  <script src="https://unpkg.com/kaboom@3000.1.17/dist/kaboom.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script type="module" src="game/portfolio.js?v=9"></script>
+  <script defer src="https://unpkg.com/kaboom@3000.1.17/dist/kaboom.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
   <script>
     // Initialize mermaid in manual mode — modal renders nodes on demand.
-    if (window.mermaid) {
+    window.addEventListener("load", () => { if (window.mermaid) {
       window.mermaid.initialize({
         startOnLoad: false,
         theme: 'neutral',
         fontFamily: 'JetBrains Mono, monospace',
         flowchart: { htmlLabels: true, curve: 'basis' },
       });
-    }
+    } });
   </script>
-  <script type="module" src="game/main.js?v=8"></script>
+  <script type="module" src="game/main.js?v=9"></script>
 </body>
 </html>

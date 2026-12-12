@@ -1,5 +1,5 @@
-import { state } from '../state.js?v=8';
-import { PROJECTS } from '../data/projects.js?v=8';
+import { state } from '../state.js?v=9';
+import { PROJECTS } from '../data/projects.js?v=9';
 
 // Build the typewriter dialog system. Returns { open, nextPage, forceClose,
 // hasProjects } that main.js wires to SPACE/ENTER/E. The onCleared callback
@@ -87,7 +87,10 @@ export function createDialogSystem(QUESTS, { onCleared }) {
   }
 
   function close(markCleared) {
+    if (typingTimer) clearTimeout(typingTimer);
+    typingDone = true;
     state.dialogOpen = false;
+    document.getElementById('game').focus();
     dialogEl.classList.remove('show');
     detailHint.style.display = 'none';
     if (markCleared && state.activeQuest && !state.activeQuest.cleared) {
@@ -98,6 +101,7 @@ export function createDialogSystem(QUESTS, { onCleared }) {
   }
 
   function nextPage() {
+    if (!currentQuestData) return;
     if (!typingDone) {
       if (typingTimer) clearTimeout(typingTimer);
       dlgText.innerHTML = currentQuestData.pages[currentPage];
