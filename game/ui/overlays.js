@@ -1,5 +1,5 @@
-import { state } from '../state.js?v=9';
-import { writeProgress } from '../progress.js?v=9';
+import { state } from '../state.js?v=10';
+import { writeProgress } from '../progress.js?v=10';
 
 export function wireOverlays(player) {
   const title = document.getElementById('titleOverlay');

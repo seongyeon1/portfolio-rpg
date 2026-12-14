@@ -1,6 +1,6 @@
-import { panelFocus } from './focus.js?v=9';
-import { state } from '../state.js?v=9';
-import { PROJECTS } from '../data/projects.js?v=9';
+import { panelFocus } from './focus.js?v=10';
+import { state } from '../state.js?v=10';
+import { PROJECTS } from '../data/projects.js?v=10';
 
 // Two-view modal:
 //   'grid'   — landing card grid for the current quest

@@ -1,5 +1,5 @@
-import { state } from '../state.js?v=9';
-import { PROJECTS } from '../data/projects.js?v=9';
+import { state } from '../state.js?v=10';
+import { PROJECTS } from '../data/projects.js?v=10';
 
 // Build the typewriter dialog system. Returns { open, nextPage, forceClose,
 // hasProjects } that main.js wires to SPACE/ENTER/E. The onCleared callback

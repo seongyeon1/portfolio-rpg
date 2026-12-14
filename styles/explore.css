@@ -83,3 +83,10 @@ button:disabled { cursor: default; opacity: .55; }
 @media (max-width: 600px) {
   .title-overlay { padding-top: 82px; }
 }
+
+/* Let the engine resize its render target with Safari's visible canvas. */
+canvas#game { width: 100% !important; height: 100vh !important; height: 100dvh !important; touch-action: none; -webkit-user-select: none; user-select: none; }
+.touch-hint { position: absolute; bottom: 112px; left: 0; right: 0; text-align: center; font-size: 11px; color: #2a1f3d; background: #fffdf8e6; padding: 5px; border-radius: 4px; }
+.touch-controls.talking .touch-hint { display: none; }
+.drag-joystick { position: fixed; z-index: 65; width: 88px; height: 88px; margin: -44px; border: 2px solid #2a1f3d80; border-radius: 50%; background: #fffdf880; pointer-events: none; }
+.drag-joystick span { position: absolute; left: 26px; top: 26px; width: 32px; height: 32px; border-radius: 50%; background: #c8264f99; }

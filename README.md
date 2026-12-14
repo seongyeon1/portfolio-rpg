@@ -141,3 +141,9 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright-core/index.mjs CHROME_EXECUTABLE=
 - **Email** — ksy974498@gmail.com
 - **GitHub** — [seongyeon1](https://github.com/seongyeon1)
 - **LinkedIn** — [seongyeon1](https://www.linkedin.com/in/seongyeon1/)
+
+### 모바일 이동·화면 크기 회귀 검사
+
+모바일에서는 화면을 누른 채 원하는 방향으로 드래그하거나 방향 버튼을 길게 눌러 이동합니다. 손을 떼거나 터치가 취소되면 멈춥니다. 화면 회전·주소창 높이 변화 시 캔버스와 WebGL 렌더 크기는 Kaboom의 ResizeObserver가 함께 갱신합니다.
+
+`tests/mobile-runtime.mjs`는 Chromium과 WebKit에서 드래그/해제/취소, DPR 3의 세로↔가로·높이 변경, 모달 정지/복귀, 방향 버튼을 검사합니다. `PLAYWRIGHT_MODULE`, `CHROME_EXECUTABLE`, `TEST_URL` 환경 변수는 기존 브라우저 검사와 동일하며, 기본 테스트 주소는 `http://127.0.0.1:8766`입니다. WebKit 브라우저 설치가 필요합니다. Chromium은 네이티브 터치 주입, WebKit은 합성 PointerEvent와 마우스 입력을 사용하므로 실제 iPhone 검증을 대체하지 않습니다.
