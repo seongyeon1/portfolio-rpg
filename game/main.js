@@ -2,30 +2,28 @@
    SEONGYEON KIM — KIRBY'S QUEST PORTFOLIO (Kaboom RPG)
    Entry point: wires modules together.
    ========================================================= */
-import { state }              from './state.js?v=9';
-import { wireErrorToast }     from './error-toast.js?v=9';
-import { createPalette }      from './palette.js?v=9';
-import { QUEST_LABELS, QUESTS } from './data/quests.js?v=9';
-import { PROJECTS }           from './data/projects.js?v=9';
-import { MAP, TILE }          from './data/map.js?v=9';
-import { buildTiles }         from './world/tiles.js?v=9';
-import { buildSigns }         from './world/signs.js?v=9';
-import { buildStones }        from './world/stones.js?v=9';
-import { spawnClouds }        from './world/clouds.js?v=9';
-import { createPlayer }       from './player.js?v=9';
-import { createDialogSystem } from './ui/dialog.js?v=9';
-import { modal } from './portfolio.js?v=9';
-import { createExploration } from './ui/exploration.js?v=9';
-import { writeProgress } from './progress.js?v=9';
+import { state }              from './state.js?v=10';
+import { wireErrorToast }     from './error-toast.js?v=10';
+import { createPalette }      from './palette.js?v=10';
+import { QUEST_LABELS, QUESTS } from './data/quests.js?v=10';
+import { PROJECTS }           from './data/projects.js?v=10';
+import { MAP, TILE }          from './data/map.js?v=10';
+import { buildTiles }         from './world/tiles.js?v=10';
+import { buildSigns }         from './world/signs.js?v=10';
+import { buildStones }        from './world/stones.js?v=10';
+import { spawnClouds }        from './world/clouds.js?v=10';
+import { createPlayer }       from './player.js?v=10';
+import { createDialogSystem } from './ui/dialog.js?v=10';
+import { modal } from './portfolio.js?v=10';
+import { createExploration } from './ui/exploration.js?v=10';
+import { writeProgress } from './progress.js?v=10';
 
-import { wireOverlays }       from './ui/overlays.js?v=9';
+import { wireOverlays }       from './ui/overlays.js?v=10';
 
 wireErrorToast();
 
 // 0. Kaboom init — must come before any rgb()/vec2() use.
 kaboom({
-  width:  window.innerWidth,
-  height: window.innerHeight,
   canvas: document.getElementById('game'),
   background: [251, 225, 236],
   crisp: false,
@@ -37,10 +35,7 @@ kaboom({
 setGravity(0);
 const C = createPalette();
 
-window.addEventListener('resize', () => {
-  document.getElementById('game').width  = window.innerWidth;
-  document.getElementById('game').height = window.innerHeight;
-});
+// Kaboom owns canvas/viewport/framebuffer resizing via ResizeObserver.
 
 // 1. World — tiles, decorations, signs, stones, clouds.
 buildTiles(C, MAP, TILE);

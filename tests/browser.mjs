@@ -5,7 +5,7 @@ const context = await browser.newContext({viewport:{width:1440,height:1000}});
 const page = await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const url=process.env.TEST_URL || 'http://127.0.0.1:8765';
-const state = fn => page.evaluate(async fn => { const {state}=await import('/game/state.js?v=9'); return Function('state',`return (${fn})(state)`)(state); }, fn.toString());
+const state = fn => page.evaluate(async fn => { const {state}=await import('/game/state.js?v=10'); return Function('state',`return (${fn})(state)`)(state); }, fn.toString());
 let checks=0;
 function pass(name){ console.log(`PASS ${++checks}: ${name}`); }
 try {

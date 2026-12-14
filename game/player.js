@@ -1,6 +1,6 @@
-import { rectShape } from './helpers.js?v=9';
-import { state }     from './state.js?v=9';
-import { spawnDust, spawnHeart } from './world/particles.js?v=9';
+import { rectShape } from './helpers.js?v=10';
+import { state }     from './state.js?v=10';
+import { spawnDust, spawnHeart } from './world/particles.js?v=10';
 
 const CELEB_DURATION    = 0.9;
 const CELEB_STYLES      = ['spin', 'cartwheel', 'doubleJump'];

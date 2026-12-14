@@ -1,8 +1,8 @@
-import { PROJECTS } from './data/projects.js?v=9';
-import { createProjectModal } from './ui/projectModal.js?v=9';
-import { createStatusPanel } from './ui/statusPanel.js?v=9';
-import { state } from './state.js?v=9';
-import { readProgress } from './progress.js?v=9';
+import { PROJECTS } from './data/projects.js?v=10';
+import { createProjectModal } from './ui/projectModal.js?v=10';
+import { createStatusPanel } from './ui/statusPanel.js?v=10';
+import { state } from './state.js?v=10';
+import { readProgress } from './progress.js?v=10';
 
 // This entry does not depend on WebGL or Kaboom: work remains readable if the game fails.
 export const modal = createProjectModal();

@@ -1,9 +1,14 @@
-import { state } from '../state.js?v=9';
-import { MAP, TILE } from '../data/map.js?v=9';
-import { QUEST_LABELS } from '../data/quests.js?v=9';
+import { state } from '../state.js?v=10';
+import { MAP, TILE } from '../data/map.js?v=10';
+import { QUEST_LABELS } from '../data/quests.js?v=10';
 
 export function createExploration(player, interact) {
   const held = new Map();
+  const game = document.getElementById('game');
+  const joystick = document.getElementById('dragJoystick');
+  let drag = null;
+  const canMove = () => state.started && !state.dialogOpen && !state.modalOpen && !state.statusOpen && !state.endingOpen;
+  const capture = (element, id) => { try { element.setPointerCapture(id); } catch { /* Window release handlers still clear input. */ } };
   const controls = document.getElementById('touchControls');
   const guide = document.getElementById('guide');
   const nav = document.getElementById('worldNav');
@@ -11,10 +16,34 @@ export function createExploration(player, interact) {
   const ctx = canvas.getContext('2d');
   const next = document.getElementById('nextQuest');
   const talk = document.getElementById('touchTalk');
-  const clear = () => held.clear();
+  const clear = () => { held.clear(); drag = null; joystick.hidden = true; };
+  game.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || !canMove() || drag) return;
+    e.preventDefault(); game.focus({preventScroll:true});
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};
+    joystick.style.left = `${e.clientX}px`; joystick.style.top = `${e.clientY}px`;
+    joystick.hidden = false; capture(game,e.pointerId);
+  });
+  window.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    if (!canMove()) { clear(); return; }
+    e.preventDefault();
+    drag.dx = e.clientX-drag.x; drag.dy = e.clientY-drag.y;
+    const length = Math.hypot(drag.dx,drag.dy);
+    const scale = length > 32 ? 32/length : 1;
+    joystick.firstElementChild.style.transform = `translate(${drag.dx*scale}px, ${drag.dy*scale}px)`;
+  }, {passive:false});
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+    window.addEventListener(event, e => {
+      held.delete(e.pointerId);
+      if (drag?.id === e.pointerId) { drag=null; joystick.hidden=true; }
+    });
+  }
   for (const button of controls.querySelectorAll('[data-dir]')) {
     button.addEventListener('pointerdown', e => {
-      e.preventDefault(); held.set(e.pointerId, button.dataset.dir); button.setPointerCapture(e.pointerId);
+      if (!canMove()) return;
+      e.preventDefault(); game.focus({preventScroll:true});
+      held.set(e.pointerId, button.dataset.dir); capture(button,e.pointerId);
     });
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       button.addEventListener(event, e => held.delete(e.pointerId));
@@ -22,10 +51,15 @@ export function createExploration(player, interact) {
   }
   window.addEventListener('blur', clear);
   document.addEventListener('visibilitychange', clear);
+  window.addEventListener('resize', clear);
   talk.addEventListener('click', interact);
   let lastDraw = 0;
   return {
     direction() {
+      if (drag && Math.hypot(drag.dx,drag.dy) >= 12) {
+        const length = Math.hypot(drag.dx,drag.dy);
+        return [drag.dx/length, drag.dy/length];
+      }
       const directions = [...held.values()];
       return [Number(directions.includes('right')) - Number(directions.includes('left')),
         Number(directions.includes('down')) - Number(directions.includes('up'))];

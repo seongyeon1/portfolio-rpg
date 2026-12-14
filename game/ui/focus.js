@@ -1,4 +1,4 @@
-import { state } from '../state.js?v=9';
+import { state } from '../state.js?v=10';
 // Keep keyboard focus in an open panel, then return it to the invoking button.
 export function panelFocus(panel) {
   let previous;

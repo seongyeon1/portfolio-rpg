@@ -1,6 +1,6 @@
-import { panelFocus } from './focus.js?v=9';
-import { state } from '../state.js?v=9';
-import { PROFILE } from '../data/profile.js?v=9';
+import { panelFocus } from './focus.js?v=10';
+import { state } from '../state.js?v=10';
+import { PROFILE } from '../data/profile.js?v=10';
 
 // Status panel — RPG character sheet with 4 tabs.
 //   STATUS  — identity, summary, specialty tags, targets, skills bars
