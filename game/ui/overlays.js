@@ -27,6 +27,7 @@ export function wireOverlays(player) {
   document.getElementById('continueBtn').addEventListener('click', continueGame);
   document.getElementById('replayBtn').addEventListener('click', () => {
     continueGame(); state.cleared.clear();
+    document.getElementById('questToast').classList.remove('show');
     try { writeProgress(localStorage, state.cleared); } catch { /* Storage unavailable. */ }
     counter.textContent = '0'; get('quest').forEach(q => { q.cleared = false; });
     player.pos = state.spawn.clone(); camPos(player.pos);

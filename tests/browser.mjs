@@ -57,12 +57,12 @@ try {
  await page.click('#replayBtn');assert.equal(await state(s=>s.cleared.size),0);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('portfolio-rpg:stars:v1')).length),0);
  pass('six quest interactions, ending and explicit replay reset');
- await page.screenshot({path:'/tmp/portfolio-world-v1.png'});
+ await page.screenshot({path:'/tmp/portfolio-world-map-v2.png'});
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  const mp=await mobile.newPage();mp.on('pageerror',e=>errors.push(e.message));
  await mp.goto(url);await mp.waitForFunction(()=>!document.querySelector('#startBtn').disabled);
  assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await mp.screenshot({path:'/tmp/portfolio-mobile-v1.png'});
+ await mp.screenshot({path:'/tmp/portfolio-mobile-map-v2.png'});
  await mp.click('#startBtn');await mp.waitForSelector('#touchControls:not([hidden])');
  const bx=await mp.evaluate(()=>get('player')[0].pos.x);
  const box=await mp.locator('[data-dir="right"]').boundingBox();
@@ -73,11 +73,11 @@ try {
  assert.ok(await mp.evaluate(()=>get('player')[0].pos.x)>bx+10);
  const stop=await mp.evaluate(()=>get('player')[0].pos.x);await mp.waitForTimeout(200);
  assert.equal(await mp.evaluate(()=>get('player')[0].pos.x),stop);
- await mp.screenshot({path:'/tmp/portfolio-mobile-world-v1.png'});
+ await mp.screenshot({path:'/tmp/portfolio-mobile-world-map-v2.png'});
  await mp.evaluate(()=>{const q=get('quest')[0];get('player')[0].pos=q.pos.add(0,30);});
  await mp.waitForTimeout(150);await mp.click('#touchTalk');await mp.waitForSelector('#dialog.show');
  await mp.click('#dlgDetailHint');await mp.waitForSelector('#projectModal.show');
- assert.equal(await mp.locator('#touchControls').getAttribute('hidden'),'');
+ await mp.waitForSelector('#touchControls[hidden]', {state:'attached'});
  await mp.click('#modalClose');pass('390px layout, emulated touch movement/release, dialogue-to-project');
  await mp.setViewportSize({width:844,height:390});
  assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

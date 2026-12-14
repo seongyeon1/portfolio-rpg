@@ -30,3 +30,30 @@ test('protected projects ship neither diagrams nor screenshots or a runtime unma
     assert.ok(!/_RAW|redactObject|PUBLIC_MODE/.test(source));
   }
 });
+
+test('village is rectangular, enclosed and every sign/book is reachable from spawn', async () => {
+  const { MAP } = await import('../game/data/map.js');
+  const width=MAP[0].length;
+  assert.ok(MAP.every(row=>row.length===width));
+  assert.ok(MAP[0].split('').every(c=>c==='#') && MAP.at(-1).split('').every(c=>c==='#'));
+  assert.ok(MAP.every(row=>row[0]==='#' && row.at(-1)==='#'));
+  const points=[];
+  MAP.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='@') points.push([x,y]);}));
+  assert.equal(points.length,1);
+  const seen=new Set(points.map(p=>p.join(',')));
+  for(let i=0;i<points.length;i++) {
+    const [x,y]=points[i];
+    for(const [nx,ny] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]) {
+      const key=`${nx},${ny}`;
+      if(!MAP[ny]?.[nx] || '#~HF'.includes(MAP[ny][nx]) || seen.has(key)) continue;
+      seen.add(key);points.push([nx,ny]);
+    }
+  }
+  for(const quest of QUESTS) {
+    const matches=[];
+    MAP.forEach((row,y)=>[...row].forEach((c,x)=>{if(c===String(quest.id))matches.push([x,y]);}));
+    assert.equal(matches.length,1);
+    const [x,y]=matches[0];assert.ok(seen.has(`${x},${y}`));
+    if(quest.projectIds.length) assert.ok(seen.has(`${x+1},${y}`));
+  }
+});
